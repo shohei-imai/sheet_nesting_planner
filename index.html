@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>板取りプランナー | シート材料取り最適化</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EAEEF1;
+    --paper-deep:#DDE3E8;
+    --ink:#16233A;
+    --ink-soft:#4A5B72;
+    --ink-faint:#8A97A8;
+    --accent:#FF5A1F;
+    --accent-deep:#D6440F;
+    --accent-soft:#FFDCC8;
+    --accent-soft2:#CFE0FF;
+    --accent2:#2F6FE0;
+    --waste-line: rgba(22,35,58,0.16);
+    --line:#C6CFD6;
+    --ok:#1E8A5F;
+    --err:#C4351E;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      linear-gradient(var(--paper-deep) 1px, transparent 1px) 0 0/100% 28px,
+      linear-gradient(90deg, var(--paper-deep) 1px, transparent 1px) 0 0/28px 100%,
+      var(--paper);
+    background-size: 100% 28px, 28px 100%;
+    color:var(--ink);
+    font-family:'Noto Sans JP', sans-serif;
+    min-height:100vh;
+    padding:24px 20px 60px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;}
+
+  /* ---- Header : work-order ticket style ---- */
+  header.ticket{
+    border:2px solid var(--ink);
+    background:#F4F6F8;
+    display:grid;
+    grid-template-columns: 1fr auto;
+    align-items:end;
+    padding:18px 22px;
+    margin-bottom:22px;
+    position:relative;
+  }
+  header.ticket::before{
+    content:"";
+    position:absolute; left:0; top:0; bottom:0; width:8px;
+    background: repeating-linear-gradient(-45deg, var(--accent), var(--accent) 6px, var(--accent-deep) 6px, var(--accent-deep) 12px);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px; letter-spacing:.18em; color:var(--accent-deep);
+    margin:0 0 6px 14px; font-weight:600;
+  }
+  h1{
+    font-family:'Barlow Condensed', sans-serif;
+    font-weight:800;
+    font-size:clamp(30px,5vw,46px);
+    letter-spacing:.01em;
+    margin:0 0 4px 14px;
+    line-height:1;
+  }
+  h1 small{
+    display:block;
+    font-family:'Noto Sans JP',sans-serif;
+    font-weight:500;
+    font-size:14px;
+    color:var(--ink-soft);
+    margin-top:6px;
+    letter-spacing:0;
+  }
+  .ticket-meta{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    text-align:right;
+    color:var(--ink-soft);
+    line-height:1.8;
+    padding-right:6px;
+  }
+  .ticket-meta b{color:var(--ink);}
+
+  /* ---- Layout ---- */
+  .grid{
+    display:grid;
+    grid-template-columns: 340px 1fr;
+    gap:20px;
+  }
+  @media (max-width: 880px){ .grid{grid-template-columns:1fr;} }
+
+  .panel{
+    background:#F4F6F8;
+    border:1px solid var(--line);
+    border-top:3px solid var(--ink);
+  }
+  .panel h2{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:700;
+    font-size:19px;
+    letter-spacing:.02em;
+    margin:0;
+    padding:12px 16px;
+    border-bottom:1px solid var(--line);
+    background:#EDF0F2;
+    display:flex; align-items:center; gap:8px;
+  }
+  .panel h2 .n{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    background:var(--ink); color:#fff;
+    padding:2px 6px;
+  }
+  .panel-body{padding:16px;}
+
+  /* ---- form ---- */
+  fieldset{
+    border:1px dashed var(--line);
+    margin:0 0 16px 0; padding:10px 12px 12px;
+  }
+  legend{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px; letter-spacing:.1em;
+    color:var(--accent-deep); font-weight:600; padding:0 6px;
+  }
+  .row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;}
+  label{
+    display:block; font-size:11.5px; color:var(--ink-soft); margin-bottom:3px; font-weight:500;
+  }
+  input[type=number]{
+    width:100%; padding:8px 8px; border:1px solid var(--ink-faint); background:#fff;
+    font-family:'IBM Plex Mono',monospace; font-size:14px; color:var(--ink); border-radius:var(--radius);
+  }
+  input[type=number]:focus{outline:2px solid var(--accent2); outline-offset:1px; border-color:var(--accent2);}
+  .field{margin-bottom:10px;}
+  .field.single{max-width:100%;}
+  .help{font-size:10.5px; color:var(--ink-faint); margin-top:3px; line-height:1.4;}
+
+  button.compute{
+    width:100%;
+    background:var(--ink); color:#fff; border:none;
+    font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:18px; letter-spacing:.04em;
+    padding:12px; cursor:pointer; margin-top:4px;
+    transition:background .15s ease;
+    border-left:5px solid var(--accent);
+  }
+  button.compute:hover{background:#22314B;}
+  button.compute:active{background:var(--accent-deep);}
+
+  .error-box{
+    border:1px solid var(--err); background:#FBE7E3; color:var(--err);
+    padding:9px 11px; font-size:12.5px; margin-top:10px; display:none;
+  }
+  .error-box.show{display:block;}
+  .note-box{
+    border:1px solid #D8B65A; background:#FBF3DC; color:#7A5A0E;
+    padding:9px 11px; font-size:12px; margin-top:10px; display:none; line-height:1.5;
+  }
+  .note-box.show{display:block;}
+
+  /* ---- results ---- */
+  .stat-strip{
+    display:grid; grid-template-columns:repeat(4,1fr);
+    border:1px solid var(--ink);
+  }
+  .stat-strip .cell{
+    border-right:1px solid var(--ink);
+    padding:9px 10px; background:#fff;
+  }
+  .stat-strip .cell:last-child{border-right:none;}
+  .stat-strip .cell .lbl{
+    font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.08em;
+    color:var(--ink-faint); text-transform:uppercase;
+  }
+  .stat-strip .cell .val{
+    font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:26px; color:var(--ink); line-height:1.15;
+  }
+  .stat-strip .cell.hi .val{color:var(--accent-deep);}
+  .stat-strip .cell .unit{font-size:12px; font-weight:500; color:var(--ink-soft); margin-left:2px;}
+  @media (max-width:640px){ .stat-strip{grid-template-columns:repeat(2,1fr);} }
+
+  .diagram-wrap{
+    border:1px solid var(--line); background:#fff; margin-top:14px; padding:10px;
+    overflow-x:auto;
+  }
+  .diagram-caption{
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-soft);
+    padding:2px 4px 8px;
+  }
+  .legend{display:flex; gap:14px; align-items:center; flex-wrap:wrap;}
+  .legend .sw{width:12px; height:12px; display:inline-block; margin-right:5px; vertical-align:-2px; border:1px solid var(--ink);}
+
+  /* ---- title block ---- */
+  .titleblock{
+    margin-top:14px;
+    border:2px solid var(--ink);
+    display:grid;
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .titleblock .tb-cell{
+    border-right:1px solid var(--ink); border-top:1px solid var(--ink);
+    padding:7px 9px;
+  }
+  .titleblock .tb-cell:nth-child(-n+6){border-top:none;}
+  .titleblock .tb-cell:nth-child(6n){border-right:none;}
+  .titleblock .tb-lbl{
+    font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:.06em; color:var(--ink-faint); text-transform:uppercase;
+  }
+  .titleblock .tb-val{
+    font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:13.5px; color:var(--ink); margin-top:2px;
+  }
+  @media (max-width:880px){ .titleblock{grid-template-columns:repeat(3,1fr);} .titleblock .tb-cell:nth-child(-n+6){border-top:1px solid var(--ink);} .titleblock .tb-cell:nth-child(-n+3){border-top:none;} }
+
+  /* ---- candidate table ---- */
+  table.cand{
+    width:100%; border-collapse:collapse; margin-top:14px; font-size:13px;
+  }
+  table.cand caption{
+    text-align:left; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:16px;
+    margin-bottom:6px;
+  }
+  table.cand th, table.cand td{
+    border:1px solid var(--line); padding:7px 9px; text-align:right;
+  }
+  table.cand th{
+    background:#EDF0F2; font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.05em; color:var(--ink-soft); text-transform:uppercase; text-align:right;
+  }
+  table.cand td:first-child, table.cand th:first-child{text-align:left;}
+  table.cand tbody tr{cursor:pointer;}
+  table.cand tbody tr:hover{background:#EFF4FB;}
+  table.cand tbody tr.selected{background:var(--accent-soft);}
+  table.cand tbody tr.best td:first-child::before{
+    content:"BEST "; font-family:'IBM Plex Mono',monospace; font-size:9.5px; color:#fff;
+    background:var(--ok); padding:2px 4px; margin-right:6px;
+  }
+  table.cand td.count{font-family:'IBM Plex Mono',monospace; font-weight:600;}
+
+  footer{
+    text-align:center; font-size:11px; color:var(--ink-faint); margin-top:26px;
+    font-family:'IBM Plex Mono',monospace;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="ticket">
+    <div>
+      <p class="eyebrow">CUTTING-STOCK / NESTING WORKSHEET</p>
+      <h1>板取りプランナー
+        <small>元材料から必要サイズを何枚取れるか、ロス最小の方向を自動計算 &amp; 図面化します</small>
+      </h1>
+    </div>
+    <div class="ticket-meta">
+      発行日 <b id="issueDate">-</b><br>
+      単位 <b>mm</b><br>
+      No. <b id="ticketNo">-</b>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- ============ INPUT PANEL ============ -->
+    <div class="panel">
+      <h2><span class="n">01</span>入力条件</h2>
+      <div class="panel-body">
+
+        <fieldset>
+          <legend>元材料サイズ</legend>
+          <div class="row3">
+            <div class="field"><label for="matW">横 W</label><input type="number" id="matW" value="1220" min="1" step="0.5"></div>
+            <div class="field"><label for="matH">縦 H</label><input type="number" id="matH" value="2440" min="1" step="0.5"></div>
+            <div class="field"><label for="matT">奥行き(厚み) T</label><input type="number" id="matT" value="20" min="0.1" step="0.1"></div>
+          </div>
+          <p class="help">パネルソーにかける元板の寸法。横/縦は取り違えても計算上は自動で両方向を検討します。</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>必要材料サイズ</legend>
+          <div class="row3">
+            <div class="field"><label for="pcW">横 w</label><input type="number" id="pcW" value="300" min="1" step="0.5"></div>
+            <div class="field"><label for="pcH">縦 h</label><input type="number" id="pcH" value="210" min="1" step="0.5"></div>
+            <div class="field"><label for="pcT">奥行き(厚み) t</label><input type="number" id="pcT" value="20" min="0.1" step="0.1"></div>
+          </div>
+          <p class="help">マシニング加工前の1ピースの外形寸法。厚みは元材料以下である必要があります。</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>切断条件</legend>
+          <div class="row3" style="grid-template-columns:1fr 1fr;">
+            <div class="field"><label for="kerf">刃厚(のこ幅) k</label><input type="number" id="kerf" value="3" min="0" step="0.1"></div>
+            <div class="field"><label for="qty">必要数量(任意)</label><input type="number" id="qty" value="" min="0" step="1" placeholder="枚"></div>
+          </div>
+          <p class="help">刃厚はパネルソーの標準的なブレード厚(約3mm)。必要数量を入れると必要な元材料の枚数も算出します。</p>
+        </fieldset>
+
+        <button class="compute" onclick="runCalc()">材料取りを計算する</button>
+        <div class="error-box" id="errBox"></div>
+        <div class="note-box" id="noteBox"></div>
+      </div>
+    </div>
+
+    <!-- ============ RESULT PANEL ============ -->
+    <div class="panel">
+      <h2><span class="n">02</span>最適配置 結果</h2>
+      <div class="panel-body" id="resultArea">
+        <p style="color:var(--ink-faint); font-size:13px;">左の条件を入力し「材料取りを計算する」を押してください。</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>SHEET NESTING PLANNER — 6パターンの配置(標準/回転/混合配置×2軸)を比較し、最多枚数の配置を提案します</footer>
+</div>
+
+<script>
+document.getElementById('issueDate').textContent = new Date().toLocaleDateString('ja-JP');
+document.getElementById('ticketNo').textContent = 'N-' + Date.now().toString().slice(-6);
+
+// ---------- core nesting logic ----------
+function gridPlacements(a,b,SW,SH,kerf,rotatedFlag){
+  const nx = Math.max(0, Math.floor(SW/(a+kerf)));
+  const ny = Math.max(0, Math.floor(SH/(b+kerf)));
+  const placements=[];
+  for(let j=0;j<ny;j++){
+    for(let i=0;i<nx;i++){
+      placements.push({x:i*(a+kerf), y:j*(b+kerf), w:a, h:b, rotated:rotatedFlag});
+    }
+  }
+  return {nx,ny,count:nx*ny,placements};
+}
+
+function mixedPattern(dir, mainRotated, pw, ph, SW, SH, kerf){
+  const mainW = mainRotated ? ph : pw;
+  const mainH = mainRotated ? pw : ph;
+  const subW  = mainRotated ? pw : ph;
+  const subH  = mainRotated ? ph : pw;
+  const mainGrid = gridPlacements(mainW, mainH, SW, SH, kerf, mainRotated);
+  let subGrid = {nx:0,ny:0,count:0,placements:[]};
+  let offsetX=0, offsetY=0, leftoverW=0, leftoverH=0;
+
+  if(dir==='vertical'){
+    leftoverW = SW - mainGrid.nx*(mainW+kerf);
+    if(leftoverW >= subW){
+      subGrid = gridPlacements(subW, subH, leftoverW, SH, kerf, !mainRotated);
+      offsetX = mainGrid.nx*(mainW+kerf);
+    }
+  } else {
+    leftoverH = SH - mainGrid.ny*(mainH+kerf);
+    if(leftoverH >= subH){
+      subGrid = gridPlacements(subW, subH, SW, leftoverH, kerf, !mainRotated);
+      offsetY = mainGrid.ny*(mainH+kerf);
+    }
+  }
+  const shifted = subGrid.placements.map(p=>({x:p.x+offsetX, y:p.y+offsetY, w:p.w, h:p.h, rotated:p.rotated}));
+  const placements = mainGrid.placements.concat(shifted);
+  return {count: mainGrid.count + subGrid.count, placements, mainCount:mainGrid.count, subCount:subGrid.count};
+}
+
+function computeCandidates(pw, ph, SW, SH, kerf){
+  const cands = [];
+
+  const gA = gridPlacements(pw, ph, SW, SH, kerf, false);
+  cands.push({id:'A', name:'標準配置（回転なし）', count:gA.count, placements:gA.placements});
+
+  const gB = gridPlacements(ph, pw, SW, SH, kerf, true);
+  cands.push({id:'B', name:'90度回転配置', count:gB.count, placements:gB.placements});
+
+  [['vertical','縦分割'],['horizontal','横分割']].forEach(([dir,dirLabel])=>{
+    [false,true].forEach(rot=>{
+      const m = mixedPattern(dir, rot, pw, ph, SW, SH, kerf);
+      cands.push({
+        id:(dir==='vertical'?'V':'H')+(rot?'R':'N'),
+        name:`混合配置（${dirLabel}・主${rot?'回転':'標準'}＋端材に${rot?'標準':'回転'}追加）`,
+        count:m.count,
+        placements:m.placements
+      });
+    });
+  });
+
+  cands.sort((a,b)=> b.count - a.count);
+  return cands;
+}
+
+// ---------- SVG rendering ----------
+function renderSVG(SW, SH, placements, kerf){
+  const margin = {top:36, right:24, bottom:24, left:56};
+  const maxDraw = 620;
+  const scale = Math.min(maxDraw/SW, maxDraw*0.62/SH, 1) ;
+  const drawScale = SW>SH ? Math.min(680/SW, 460/SH) : Math.min(680/SW, 460/SH);
+  const s = drawScale;
+  const vw = SW*s + margin.left + margin.right;
+  const vh = SH*s + margin.top + margin.bottom;
+
+  let pieces = '';
+  placements.forEach((p,idx)=>{
+    const x = margin.left + p.x*s;
+    const y = margin.top + p.y*s;
+    const w = p.w*s;
+    const h = p.h*s;
+    const fill = p.rotated ? 'var(--accent-soft2)' : 'var(--accent-soft)';
+    const showLabel = w>34 && h>18;
+    pieces += `<g>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="var(--ink)" stroke-width="1"/>
+      ${showLabel ? `<text x="${x+w/2}" y="${y+h/2-2}" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="var(--ink)" text-anchor="middle" font-weight="600">#${idx+1}${p.rotated?' R':''}</text>
+      <text x="${x+w/2}" y="${y+h/2+11}" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)" text-anchor="middle">${p.w}×${p.h}</text>` : ''}
+    </g>`;
+  });
+
+  const sheetX = margin.left, sheetY = margin.top, sheetW = SW*s, sheetH = SH*s;
+
+  const dims = `
+    <line x1="${sheetX}" y1="${sheetY-14}" x2="${sheetX+sheetW}" y2="${sheetY-14}" stroke="var(--ink)" stroke-width="1"/>
+    <line x1="${sheetX}" y1="${sheetY-18}" x2="${sheetX}" y2="${sheetY-10}" stroke="var(--ink)" stroke-width="1"/>
+    <line x1="${sheetX+sheetW}" y1="${sheetY-18}" x2="${sheetX+sheetW}" y2="${sheetY-10}" stroke="var(--ink)" stroke-width="1"/>
+    <text x="${sheetX+sheetW/2}" y="${sheetY-20}" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--ink)" text-anchor="middle" font-weight="600">W ${SW}</text>
+
+    <line x1="${sheetX-14}" y1="${sheetY}" x2="${sheetX-14}" y2="${sheetY+sheetH}" stroke="var(--ink)" stroke-width="1"/>
+    <line x1="${sheetX-18}" y1="${sheetY}" x2="${sheetX-10}" y2="${sheetY}" stroke="var(--ink)" stroke-width="1"/>
+    <line x1="${sheetX-18}" y1="${sheetY+sheetH}" x2="${sheetX-10}" y2="${sheetY+sheetH}" stroke="var(--ink)" stroke-width="1"/>
+    <text x="${sheetX-22}" y="${sheetY+sheetH/2}" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--ink)" text-anchor="middle" font-weight="600" transform="rotate(-90 ${sheetX-22} ${sheetY+sheetH/2})">H ${SH}</text>
+  `;
+
+  return `<svg viewBox="0 0 ${vw} ${vh}" width="100%" height="auto" style="max-height:520px" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="waste-hatch" width="9" height="9" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+        <rect width="9" height="9" fill="#F6F2EA"/>
+        <line x1="0" y1="0" x2="0" y2="9" stroke="var(--waste-line)" stroke-width="3"/>
+      </pattern>
+    </defs>
+    <rect x="${sheetX}" y="${sheetY}" width="${sheetW}" height="${sheetH}" fill="url(#waste-hatch)" stroke="var(--ink)" stroke-width="2"/>
+    ${pieces}
+    ${dims}
+  </svg>`;
+}
+
+// ---------- main calc ----------
+let lastState = null;
+
+function fmt(n, d=1){ return Number(n).toLocaleString('ja-JP', {maximumFractionDigits:d}); }
+
+function runCalc(){
+  const errBox = document.getElementById('errBox');
+  const noteBox = document.getElementById('noteBox');
+  errBox.classList.remove('show'); errBox.textContent='';
+  noteBox.classList.remove('show'); noteBox.textContent='';
+
+  const matW = parseFloat(document.getElementById('matW').value);
+  const matH = parseFloat(document.getElementById('matH').value);
+  const matT = parseFloat(document.getElementById('matT').value);
+  const pcW  = parseFloat(document.getElementById('pcW').value);
+  const pcH  = parseFloat(document.getElementById('pcH').value);
+  const pcT  = parseFloat(document.getElementById('pcT').value);
+  const kerf = parseFloat(document.getElementById('kerf').value) || 0;
+  const qtyRaw = document.getElementById('qty').value;
+  const qty = qtyRaw==='' ? null : parseInt(qtyRaw,10);
+
+  const errs = [];
+  [['元材料 横',matW],['元材料 縦',matH],['元材料 奥行き',matT],['必要材料 横',pcW],['必要材料 縦',pcH],['必要材料 奥行き',pcT]].forEach(([label,val])=>{
+    if(isNaN(val) || val<=0) errs.push(`「${label}」に正の数値を入力してください。`);
+  });
+  if(kerf<0) errs.push('刃厚は0以上で入力してください。');
+
+  if(errs.length===0){
+    if(pcT > matT + 1e-9) errs.push(`必要材料の奥行き(${pcT}mm)が元材料の奥行き(${matT}mm)を超えています。元材料を見直してください。`);
+    if(pcW > matW && pcW > matH) errs.push('必要材料の横寸法が元材料のどちらの辺よりも大きく、1枚も取れません。');
+    if(pcH > matW && pcH > matH) errs.push('必要材料の縦寸法が元材料のどちらの辺よりも大きく、1枚も取れません。');
+  }
+
+  if(errs.length){
+    errBox.innerHTML = errs.map(e=>'・'+e).join('<br>');
+    errBox.classList.add('show');
+    document.getElementById('resultArea').innerHTML = '<p style="color:var(--ink-faint); font-size:13px;">条件を修正して再計算してください。</p>';
+    return;
+  }
+
+  if(pcT < matT - 1e-9){
+    noteBox.textContent = `注記：必要材料の奥行き(${pcT}mm)が元材料(${matT}mm)より薄いため、切り出し後に厚み方向の追加加工（すき取り／ならし加工）が必要です。以下の配置計算は縦横（面）方向のみを対象にしています。`;
+    noteBox.classList.add('show');
+  }
+
+  const cands = computeCandidates(pcW, pcH, matW, matH, kerf);
+  const best = cands[0];
+
+  lastState = {matW, matH, matT, pcW, pcH, pcT, kerf, qty, cands};
+  renderResult(best.id);
+}
+
+function renderResult(selectedId){
+  const {matW, matH, matT, pcW, pcH, pcT, kerf, qty, cands} = lastState;
+  const best = cands[0];
+  const sel = cands.find(c=>c.id===selectedId) || best;
+
+  const sheetArea = matW*matH;
+  const usedArea = sel.count * pcW * pcH;
+  const yieldPct = sheetArea>0 ? (usedArea/sheetArea*100) : 0;
+  const lossPct = 100 - yieldPct;
+  const sheetsNeeded = (qty && sel.count>0) ? Math.ceil(qty/sel.count) : null;
+
+  const svg = renderSVG(matW, matH, sel.placements, kerf);
+
+  const statsHTML = `
+    <div class="stat-strip">
+      <div class="cell hi"><div class="lbl">取得枚数 / 1材</div><div class="val">${sel.count}<span class="unit">枚</span></div></div>
+      <div class="cell"><div class="lbl">歩留まり</div><div class="val">${fmt(yieldPct)}<span class="unit">%</span></div></div>
+      <div class="cell"><div class="lbl">ロス率</div><div class="val">${fmt(lossPct)}<span class="unit">%</span></div></div>
+      <div class="cell"><div class="lbl">${sheetsNeeded!==null ? '必要元材料' : '端材面積'}</div><div class="val">${sheetsNeeded!==null ? sheetsNeeded : fmt((sheetArea-usedArea)/1e6,2)}<span class="unit">${sheetsNeeded!==null ? '枚':'㎡'}</span></div></div>
+    </div>
+  `;
+
+  const rotNote = sel.placements.some(p=>p.rotated) ? '　（水色＝90度回転して配置）' : '';
+
+  const tbHTML = `
+    <div class="titleblock">
+      <div class="tb-cell"><div class="tb-lbl">元材料</div><div class="tb-val">${matW}×${matH}×${matT}</div></div>
+      <div class="tb-cell"><div class="tb-lbl">必要材料</div><div class="tb-val">${pcW}×${pcH}×${pcT}</div></div>
+      <div class="tb-cell"><div class="tb-lbl">刃厚</div><div class="tb-val">${kerf} mm</div></div>
+      <div class="tb-cell"><div class="tb-lbl">採用パターン</div><div class="tb-val">${sel.name}</div></div>
+      <div class="tb-cell"><div class="tb-lbl">取得枚数</div><div class="tb-val">${sel.count} 枚 / 材</div></div>
+      <div class="tb-cell"><div class="tb-lbl">${sheetsNeeded!==null?'必要枚数(要求'+qty+'枚)':'ロス率'}</div><div class="tb-val">${sheetsNeeded!==null? sheetsNeeded+' 枚' : fmt(lossPct)+' %'}</div></div>
+    </div>
+  `;
+
+  const tableRows = cands.map(c=>{
+    const y = sheetArea>0 ? (c.count*pcW*pcH/sheetArea*100) : 0;
+    const isSel = c.id===sel.id;
+    const isBest = c.id===best.id;
+    return `<tr class="${isSel?'selected':''} ${isBest?'best':''}" onclick="renderResult('${c.id}')">
+      <td>${c.name}</td>
+      <td class="count">${c.count} 枚</td>
+      <td>${fmt(y)} %</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('resultArea').innerHTML = `
+    ${statsHTML}
+    <div class="diagram-wrap">
+      <div class="diagram-caption">
+        <span>配置図：<b>${sel.name}</b>${rotNote}</span>
+        <span class="legend">
+          <span><span class="sw" style="background:var(--accent-soft)"></span>標準</span>
+          <span><span class="sw" style="background:var(--accent-soft2)"></span>回転90°</span>
+          <span><span class="sw" style="background:#F6F2EA;border:1px dashed var(--waste-line)"></span>端材</span>
+        </span>
+      </div>
+      ${svg}
+    </div>
+    ${tbHTML}
+    <table class="cand">
+      <caption>配置パターン比較（クリックで図を切替）</caption>
+      <thead><tr><th>パターン</th><th>取得枚数</th><th>歩留まり</th></tr></thead>
+      <tbody>${tableRows}</tbody>
+    </table>
+    <p style="font-size:11px; color:var(--ink-faint); margin-top:10px; line-height:1.6;">
+      ※本ツールは矩形ネスティングの近似解（標準／90度回転／2軸混合配置の計6パターン）から最良のものを提案する簡易計算です。柄・木目・キズなど材料固有の制約がある場合は、現物確認のうえ最終判断をお願いします。
+    </p>
+  `;
+}
+
+runCalc();
+</script>
+</body>
+</html>
