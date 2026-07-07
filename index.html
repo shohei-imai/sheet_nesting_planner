@@ -197,6 +197,53 @@
   .legend{display:flex; gap:14px; align-items:center; flex-wrap:wrap;}
   .legend .sw{width:12px; height:12px; display:inline-block; margin-right:5px; vertical-align:-2px; border:1px solid var(--ink);}
 
+  /* ---- mode tabs ---- */
+  .mode-tabs{display:flex; border:1px solid var(--ink); margin-bottom:16px;}
+  .mode-tabs button{
+    flex:1; background:#EDF0F2; border:none; border-right:1px solid var(--ink);
+    padding:9px 4px; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:14.5px;
+    letter-spacing:.02em; color:var(--ink-soft); cursor:pointer;
+  }
+  .mode-tabs button:last-child{border-right:none;}
+  .mode-tabs button.active{background:var(--ink); color:#fff;}
+
+  /* ---- multi-shape rows ---- */
+  .shape-row-head{
+    display:grid; grid-template-columns: 16px 1fr 54px 54px 50px 48px 18px; gap:5px;
+    font-size:9px; color:var(--ink-faint); font-family:'IBM Plex Mono',monospace; letter-spacing:.04em;
+    padding:0 2px; margin-bottom:4px; text-transform:uppercase;
+  }
+  .shape-rows{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .shape-row{
+    display:grid; grid-template-columns: 16px 1fr 54px 54px 50px 48px 18px; gap:5px; align-items:center;
+    background:#fff; border:1px solid var(--line); padding:5px;
+  }
+  .shape-row .swatch{width:13px; height:13px; border:1px solid var(--ink); border-radius:1px;}
+  .shape-row input[type=text]{
+    width:100%; padding:5px 5px; border:1px solid var(--ink-faint); background:#fff;
+    font-family:'Noto Sans JP',sans-serif; font-size:11.5px; border-radius:var(--radius); color:var(--ink);
+  }
+  .shape-row input[type=number]{padding:5px 3px; font-size:11.5px;}
+  .shape-row .del{
+    background:none; border:none; color:var(--err); font-size:16px; cursor:pointer; line-height:1; padding:0;
+  }
+  button.add-row{
+    width:100%; background:#fff; border:1px dashed var(--ink-faint); color:var(--ink-soft);
+    font-family:'IBM Plex Mono',monospace; font-size:11.5px; padding:7px; cursor:pointer; margin-bottom:4px;
+  }
+  button.add-row:hover{border-color:var(--accent); color:var(--accent-deep);}
+
+  /* ---- sheet tabs & shape legend ---- */
+  .sheet-tabs{display:flex; gap:6px; flex-wrap:wrap; margin:12px 0 0;}
+  .sheet-tabs button{
+    background:#fff; border:1px solid var(--ink-faint); font-family:'IBM Plex Mono',monospace;
+    font-size:11px; padding:5px 10px; cursor:pointer; color:var(--ink-soft);
+  }
+  .sheet-tabs button.active{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .shape-legend{display:flex; gap:12px; flex-wrap:wrap; font-size:11.5px; color:var(--ink-soft); margin-top:10px;}
+  .shape-legend .item{display:flex; align-items:center; gap:5px;}
+  .shape-legend .sw{width:12px; height:12px; border:1px solid var(--ink); display:inline-block; border-radius:1px;}
+
   /* ---- title block ---- */
   .titleblock{
     margin-top:14px;
@@ -281,23 +328,45 @@
           <p class="help">パネルソーにかける元板の寸法。横/縦は取り違えても計算上は自動で両方向を検討します。</p>
         </fieldset>
 
-        <fieldset>
-          <legend>必要材料サイズ</legend>
-          <div class="row3">
-            <div class="field"><label for="pcW">横 w</label><input type="number" id="pcW" value="300" min="1" step="0.5"></div>
-            <div class="field"><label for="pcH">縦 h</label><input type="number" id="pcH" value="210" min="1" step="0.5"></div>
-            <div class="field"><label for="pcT">奥行き(厚み) t</label><input type="number" id="pcT" value="20" min="0.1" step="0.1"></div>
-          </div>
-          <p class="help">マシニング加工前の1ピースの外形寸法。厚みは元材料以下である必要があります。</p>
-        </fieldset>
+        <div class="mode-tabs">
+          <button type="button" id="tabSingleBtn" class="active" onclick="switchMode('single')">単一形状</button>
+          <button type="button" id="tabMultiBtn" onclick="switchMode('multi')">複数形状 混合配置</button>
+        </div>
+
+        <div id="singleModeSection">
+          <fieldset>
+            <legend>必要材料サイズ</legend>
+            <div class="row3">
+              <div class="field"><label for="pcW">横 w</label><input type="number" id="pcW" value="300" min="1" step="0.5"></div>
+              <div class="field"><label for="pcH">縦 h</label><input type="number" id="pcH" value="210" min="1" step="0.5"></div>
+              <div class="field"><label for="pcT">奥行き(厚み) t</label><input type="number" id="pcT" value="20" min="0.1" step="0.1"></div>
+            </div>
+            <p class="help">マシニング加工前の1ピースの外形寸法。厚みは元材料以下である必要があります。</p>
+          </fieldset>
+
+          <fieldset>
+            <legend>数量条件</legend>
+            <div class="field"><label for="qty">必要数量(任意)</label><input type="number" id="qty" value="" min="0" step="1" placeholder="枚"></div>
+            <p class="help">入れると必要な元材料の枚数も算出します。</p>
+          </fieldset>
+        </div>
+
+        <div id="multiModeSection" style="display:none;">
+          <fieldset>
+            <legend>形状リスト（1材料から混合で切り出す）</legend>
+            <div class="shape-row-head">
+              <span></span><span>名称</span><span>横w</span><span>縦h</span><span>厚t</span><span>枚数</span><span></span>
+            </div>
+            <div class="shape-rows" id="shapeRows"></div>
+            <button type="button" class="add-row" onclick="addShapeRow()">＋ 形状を追加</button>
+            <p class="help">形状ごとに必要枚数を指定すると、1枚の元材料に何をどう混ぜて配置すれば全形状を最少枚数の元材料で切り出せるか計算します。</p>
+          </fieldset>
+        </div>
 
         <fieldset>
           <legend>切断条件</legend>
-          <div class="row3" style="grid-template-columns:1fr 1fr;">
-            <div class="field"><label for="kerf">刃厚(のこ幅) k</label><input type="number" id="kerf" value="3" min="0" step="0.1"></div>
-            <div class="field"><label for="qty">必要数量(任意)</label><input type="number" id="qty" value="" min="0" step="1" placeholder="枚"></div>
-          </div>
-          <p class="help">刃厚はパネルソーの標準的なブレード厚(約3mm)。必要数量を入れると必要な元材料の枚数も算出します。</p>
+          <div class="field"><label for="kerf">刃厚(のこ幅) k</label><input type="number" id="kerf" value="3" min="0" step="0.1"></div>
+          <p class="help">パネルソーの標準的なブレード厚（約3mm）。</p>
         </fieldset>
 
         <button class="compute" onclick="runCalc()">材料取りを計算する</button>
@@ -315,12 +384,56 @@
     </div>
   </div>
 
-  <footer>SHEET NESTING PLANNER — 6パターンの配置(標準/回転/混合配置×2軸)を比較し、最多枚数の配置を提案します</footer>
+  <footer>SHEET NESTING PLANNER — 単一形状は6パターン比較、複数形状はMaxRects法による混合配置で、ロス最小の板取りを提案します</footer>
 </div>
 
 <script>
 document.getElementById('issueDate').textContent = new Date().toLocaleDateString('ja-JP');
 document.getElementById('ticketNo').textContent = 'N-' + Date.now().toString().slice(-6);
+
+// ---------- mode switching ----------
+let currentMode = 'single';
+const palette = ['#FFDCC8','#CFE0FF','#D8F0DC','#F3D9F7','#FFF0B8','#D9E8E6','#F0D9CE','#E3E3EF'];
+let shapeRowSeq = 0;
+
+function switchMode(mode){
+  currentMode = mode;
+  document.getElementById('tabSingleBtn').classList.toggle('active', mode==='single');
+  document.getElementById('tabMultiBtn').classList.toggle('active', mode==='multi');
+  document.getElementById('singleModeSection').style.display = mode==='single' ? '' : 'none';
+  document.getElementById('multiModeSection').style.display = mode==='multi' ? '' : 'none';
+}
+
+// ---------- shape row management (multi mode) ----------
+function addShapeRow(name, w, h, t, qty){
+  const id = 'shapeRow_' + (shapeRowSeq++);
+  const row = document.createElement('div');
+  row.className = 'shape-row';
+  row.id = id;
+  row.innerHTML = `
+    <span class="swatch"></span>
+    <input type="text" class="s-name" placeholder="形状名" value="${name!==undefined?name:''}">
+    <input type="number" class="s-w" value="${w!==undefined?w:''}" min="1" step="0.5">
+    <input type="number" class="s-h" value="${h!==undefined?h:''}" min="1" step="0.5">
+    <input type="number" class="s-t" value="${t!==undefined?t:''}" min="0.1" step="0.1">
+    <input type="number" class="s-qty" value="${qty!==undefined?qty:1}" min="1" step="1">
+    <button type="button" class="del" onclick="removeShapeRow('${id}')" title="削除">×</button>
+  `;
+  document.getElementById('shapeRows').appendChild(row);
+  updateRowSwatches();
+}
+
+function removeShapeRow(id){
+  const el = document.getElementById(id);
+  if(el) el.remove();
+  updateRowSwatches();
+}
+
+function updateRowSwatches(){
+  document.querySelectorAll('#shapeRows .shape-row').forEach((row, idx)=>{
+    row.querySelector('.swatch').style.background = palette[idx % palette.length];
+  });
+}
 
 // ---------- core nesting logic ----------
 function gridPlacements(a,b,SW,SH,kerf,rotatedFlag){
@@ -387,6 +500,90 @@ function computeCandidates(pw, ph, SW, SH, kerf){
   return cands;
 }
 
+// ---------- multi-shape nesting (MaxRects heuristic) ----------
+function rectsIntersect(a,b){
+  return !(b.x >= a.x+a.w-1e-9 || b.x+b.w <= a.x+1e-9 || b.y >= a.y+a.h-1e-9 || b.y+b.h <= a.y+1e-9);
+}
+
+function splitFreeRect(free, used){
+  if(!rectsIntersect(free, used)) return [free];
+  const result = [];
+  if(used.x > free.x){
+    result.push({x:free.x, y:free.y, w:used.x-free.x, h:free.h});
+  }
+  if(used.x+used.w < free.x+free.w){
+    result.push({x:used.x+used.w, y:free.y, w:(free.x+free.w)-(used.x+used.w), h:free.h});
+  }
+  if(used.y > free.y){
+    result.push({x:free.x, y:free.y, w:free.w, h:used.y-free.y});
+  }
+  if(used.y+used.h < free.y+free.h){
+    result.push({x:free.x, y:used.y+used.h, w:free.w, h:(free.y+free.h)-(used.y+used.h)});
+  }
+  return result.filter(r=>r.w>1e-6 && r.h>1e-6);
+}
+
+function pruneFreeRects(rects){
+  const uniq = [];
+  rects.forEach(r=>{
+    if(!uniq.some(u=> Math.abs(u.x-r.x)<1e-6 && Math.abs(u.y-r.y)<1e-6 && Math.abs(u.w-r.w)<1e-6 && Math.abs(u.h-r.h)<1e-6)) uniq.push(r);
+  });
+  return uniq.filter((a,i)=> !uniq.some((b,j)=> j!==i &&
+    a.x>=b.x-1e-6 && a.y>=b.y-1e-6 && a.x+a.w<=b.x+b.w+1e-6 && a.y+a.h<=b.y+b.h+1e-6));
+}
+
+function canShapeFit(w,h,SW,SH){
+  return (w<=SW+1e-9 && h<=SH+1e-9) || (h<=SW+1e-9 && w<=SH+1e-9);
+}
+
+// shapeDefs: [{key,name,w,h,remaining,color}] -> bins:[{placements:[{x,y,w,h,rotated,key,name,color}]}]
+function packMultiShape(shapeDefs, SW, SH, kerf){
+  const demand = shapeDefs.map(s=>({...s}));
+  const bins = [];
+  let guard = 0;
+  while(demand.some(d=>d.remaining>0) && guard<400){
+    guard++;
+    let freeRects = [{x:0,y:0,w:SW,h:SH}];
+    const placements = [];
+    let progress = true;
+    while(progress){
+      progress = false;
+      let best = null;
+      for(const f of freeRects){
+        for(const d of demand){
+          if(d.remaining<=0) continue;
+          const opts = (Math.abs(d.w-d.h)<1e-9) ? [[d.w,d.h,false]] : [[d.w,d.h,false],[d.h,d.w,true]];
+          for(const [ow,oh,rot] of opts){
+            const fw = ow+kerf, fh = oh+kerf;
+            if(f.w >= fw-1e-9 && f.h >= fh-1e-9){
+              const leftover = f.w*f.h - fw*fh;
+              const shortSide = Math.min(f.w-fw, f.h-fh);
+              if(!best || leftover < best.leftover-1e-9 || (Math.abs(leftover-best.leftover)<1e-9 && shortSide<best.shortSide)){
+                best = {f,d,ow,oh,rot,fw,fh,leftover,shortSide};
+              }
+            }
+          }
+        }
+      }
+      if(best){
+        const used = {x:best.f.x, y:best.f.y, w:best.fw, h:best.fh};
+        placements.push({x:best.f.x, y:best.f.y, w:best.ow, h:best.oh, rotated:best.rot, key:best.d.key, name:best.d.name, color:best.d.color});
+        let newFree = [];
+        freeRects.forEach(r=>{
+          if(rectsIntersect(r,used)) newFree.push(...splitFreeRect(r,used));
+          else newFree.push(r);
+        });
+        freeRects = pruneFreeRects(newFree);
+        best.d.remaining--;
+        progress = true;
+      }
+    }
+    bins.push({placements});
+    if(placements.length===0) break; // nothing placeable -> avoid infinite loop
+  }
+  return {bins, demandLeft: demand};
+}
+
 // ---------- SVG rendering ----------
 function renderSVG(SW, SH, placements, kerf){
   const margin = {top:36, right:24, bottom:24, left:56};
@@ -439,12 +636,64 @@ function renderSVG(SW, SH, placements, kerf){
   </svg>`;
 }
 
+function renderMultiSVG(SW, SH, placements){
+  const margin = {top:36, right:24, bottom:24, left:56};
+  const s = Math.min(680/SW, 460/SH);
+  const vw = SW*s + margin.left + margin.right;
+  const vh = SH*s + margin.top + margin.bottom;
+
+  let pieces = '';
+  placements.forEach((p)=>{
+    const x = margin.left + p.x*s;
+    const y = margin.top + p.y*s;
+    const w = p.w*s;
+    const h = p.h*s;
+    const showLabel = w>34 && h>18;
+    pieces += `<g>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${p.color}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="${p.rotated?'4 2':'0'}"/>
+      ${showLabel ? `<text x="${x+w/2}" y="${y+h/2-2}" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink)" text-anchor="middle" font-weight="600">${p.name}${p.rotated?' R':''}</text>
+      <text x="${x+w/2}" y="${y+h/2+11}" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="var(--ink-soft)" text-anchor="middle">${p.w}×${p.h}</text>` : ''}
+    </g>`;
+  });
+
+  const sheetX = margin.left, sheetY = margin.top, sheetW = SW*s, sheetH = SH*s;
+
+  const dims = `
+    <line x1="${sheetX}" y1="${sheetY-14}" x2="${sheetX+sheetW}" y2="${sheetY-14}" stroke="var(--ink)" stroke-width="1"/>
+    <line x1="${sheetX}" y1="${sheetY-18}" x2="${sheetX}" y2="${sheetY-10}" stroke="var(--ink)" stroke-width="1"/>
+    <line x1="${sheetX+sheetW}" y1="${sheetY-18}" x2="${sheetX+sheetW}" y2="${sheetY-10}" stroke="var(--ink)" stroke-width="1"/>
+    <text x="${sheetX+sheetW/2}" y="${sheetY-20}" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--ink)" text-anchor="middle" font-weight="600">W ${SW}</text>
+
+    <line x1="${sheetX-14}" y1="${sheetY}" x2="${sheetX-14}" y2="${sheetY+sheetH}" stroke="var(--ink)" stroke-width="1"/>
+    <line x1="${sheetX-18}" y1="${sheetY}" x2="${sheetX-10}" y2="${sheetY}" stroke="var(--ink)" stroke-width="1"/>
+    <line x1="${sheetX-18}" y1="${sheetY+sheetH}" x2="${sheetX-10}" y2="${sheetY+sheetH}" stroke="var(--ink)" stroke-width="1"/>
+    <text x="${sheetX-22}" y="${sheetY+sheetH/2}" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--ink)" text-anchor="middle" font-weight="600" transform="rotate(-90 ${sheetX-22} ${sheetY+sheetH/2})">H ${SH}</text>
+  `;
+
+  return `<svg viewBox="0 0 ${vw} ${vh}" width="100%" height="auto" style="max-height:520px" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="waste-hatch2" width="9" height="9" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+        <rect width="9" height="9" fill="#F6F2EA"/>
+        <line x1="0" y1="0" x2="0" y2="9" stroke="var(--waste-line)" stroke-width="3"/>
+      </pattern>
+    </defs>
+    <rect x="${sheetX}" y="${sheetY}" width="${sheetW}" height="${sheetH}" fill="url(#waste-hatch2)" stroke="var(--ink)" stroke-width="2"/>
+    ${pieces}
+    ${dims}
+  </svg>`;
+}
+
 // ---------- main calc ----------
 let lastState = null;
 
 function fmt(n, d=1){ return Number(n).toLocaleString('ja-JP', {maximumFractionDigits:d}); }
 
 function runCalc(){
+  if(currentMode === 'multi'){ runMultiCalc(); return; }
+  runSingleCalc();
+}
+
+function runSingleCalc(){
   const errBox = document.getElementById('errBox');
   const noteBox = document.getElementById('noteBox');
   errBox.classList.remove('show'); errBox.textContent='';
@@ -561,6 +810,151 @@ function renderResult(selectedId){
     </p>
   `;
 }
+
+// ---------- multi-shape calc & render ----------
+let lastMultiState = null;
+
+function runMultiCalc(){
+  const errBox = document.getElementById('errBox');
+  const noteBox = document.getElementById('noteBox');
+  errBox.classList.remove('show'); errBox.textContent='';
+  noteBox.classList.remove('show'); noteBox.textContent='';
+
+  const matW = parseFloat(document.getElementById('matW').value);
+  const matH = parseFloat(document.getElementById('matH').value);
+  const matT = parseFloat(document.getElementById('matT').value);
+  const kerf = parseFloat(document.getElementById('kerf').value) || 0;
+
+  const errs = [];
+  [['元材料 横',matW],['元材料 縦',matH],['元材料 奥行き',matT]].forEach(([label,val])=>{
+    if(isNaN(val) || val<=0) errs.push(`「${label}」に正の数値を入力してください。`);
+  });
+  if(kerf<0) errs.push('刃厚は0以上で入力してください。');
+
+  const rowEls = Array.from(document.querySelectorAll('#shapeRows .shape-row'));
+  if(rowEls.length===0) errs.push('形状を1つ以上追加してください。');
+
+  const shapeDefs = [];
+  let thicknessWarn = false;
+  rowEls.forEach((row, idx)=>{
+    const name = row.querySelector('.s-name').value.trim() || `形状${idx+1}`;
+    const w = parseFloat(row.querySelector('.s-w').value);
+    const h = parseFloat(row.querySelector('.s-h').value);
+    const t = parseFloat(row.querySelector('.s-t').value);
+    const qty = parseInt(row.querySelector('.s-qty').value, 10);
+
+    if(isNaN(w)||w<=0||isNaN(h)||h<=0||isNaN(t)||t<=0||isNaN(qty)||qty<=0){
+      errs.push(`「${name}」の寸法・厚み・枚数はすべて正の数値で入力してください。`);
+      return;
+    }
+    if(matW>0 && matH>0 && !isNaN(matW) && !isNaN(matH) && !canShapeFit(w,h,matW,matH)){
+      errs.push(`「${name}」(${w}×${h})は元材料(${matW}×${matH})のどちら向きでも収まりません。`);
+      return;
+    }
+    if(!isNaN(matT) && t > matT + 1e-9){
+      errs.push(`「${name}」の奥行き(${t}mm)が元材料の奥行き(${matT}mm)を超えています。`);
+      return;
+    }
+    if(!isNaN(matT) && t < matT - 1e-9) thicknessWarn = true;
+
+    shapeDefs.push({key:'k'+idx, name, w, h, remaining:qty, color:palette[idx % palette.length]});
+  });
+
+  if(errs.length){
+    errBox.innerHTML = errs.map(e=>'・'+e).join('<br>');
+    errBox.classList.add('show');
+    document.getElementById('resultArea').innerHTML = '<p style="color:var(--ink-faint); font-size:13px;">条件を修正して再計算してください。</p>';
+    return;
+  }
+
+  if(thicknessWarn){
+    noteBox.textContent = '注記：元材料より奥行き(厚み)が薄い形状が含まれています。切り出し後に厚み方向の追加加工が必要な場合があります。以下の配置計算は縦横（面）方向のみを対象にしています。';
+    noteBox.classList.add('show');
+  }
+
+  const {bins, demandLeft} = packMultiShape(shapeDefs, matW, matH, kerf);
+  const unfulfilled = demandLeft.filter(d=>d.remaining>0);
+  if(unfulfilled.length){
+    noteBox.textContent += (thicknessWarn?' ':'') + `注記：${unfulfilled.map(d=>d.name+'(残り'+d.remaining+'枚)').join('、')} は元材料サイズの制約により配置しきれませんでした。`;
+    noteBox.classList.add('show');
+  }
+
+  lastMultiState = {matW, matH, matT, kerf, shapeDefs, bins};
+  renderMultiResult(0);
+}
+
+function renderMultiResult(sheetIdx){
+  const {matW, matH, matT, kerf, shapeDefs, bins} = lastMultiState;
+  const bin = bins[sheetIdx] || bins[0];
+  const sheetArea = matW*matH;
+
+  const totalUsedArea = bins.reduce((sum,b)=> sum + b.placements.reduce((s,p)=> s + p.w*p.h, 0), 0);
+  const totalSheetArea = bins.length * sheetArea;
+  const overallYield = totalSheetArea>0 ? (totalUsedArea/totalSheetArea*100) : 0;
+
+  const binUsedArea = bin.placements.reduce((s,p)=> s + p.w*p.h, 0);
+  const binYield = sheetArea>0 ? (binUsedArea/sheetArea*100) : 0;
+
+  const svg = renderMultiSVG(matW, matH, bin.placements);
+
+  const sheetTabs = bins.length>1 ? `<div class="sheet-tabs">${bins.map((b,i)=>
+    `<button class="${i===sheetIdx?'active':''}" onclick="renderMultiResult(${i})">シート ${i+1}/${bins.length}</button>`).join('')}</div>` : '';
+
+  const statsHTML = `
+    <div class="stat-strip">
+      <div class="cell hi"><div class="lbl">必要元材料</div><div class="val">${bins.length}<span class="unit">枚</span></div></div>
+      <div class="cell"><div class="lbl">総合歩留まり</div><div class="val">${fmt(overallYield)}<span class="unit">%</span></div></div>
+      <div class="cell"><div class="lbl">このシート歩留まり</div><div class="val">${fmt(binYield)}<span class="unit">%</span></div></div>
+      <div class="cell"><div class="lbl">このシート配置数</div><div class="val">${bin.placements.length}<span class="unit">枚</span></div></div>
+    </div>
+  `;
+
+  const requestedByKey = {};
+  document.querySelectorAll('#shapeRows .shape-row').forEach((row, idx)=>{
+    requestedByKey['k'+idx] = parseInt(row.querySelector('.s-qty').value, 10) || 0;
+  });
+  const legendHTML2 = `
+    <div class="shape-legend">
+      ${shapeDefs.map(d=>{
+        const placedTotal = bins.reduce((s,b)=> s + b.placements.filter(p=>p.key===d.key).length, 0);
+        const req = requestedByKey[d.key] || placedTotal;
+        return `<span class="item"><span class="sw" style="background:${d.color}"></span>${d.name} ${d.w}×${d.h}（${placedTotal}/${req}枚）</span>`;
+      }).join('')}
+    </div>
+  `;
+
+  const tbHTML = `
+    <div class="titleblock">
+      <div class="tb-cell"><div class="tb-lbl">元材料</div><div class="tb-val">${matW}×${matH}×${matT}</div></div>
+      <div class="tb-cell"><div class="tb-lbl">形状種類数</div><div class="tb-val">${shapeDefs.length} 種</div></div>
+      <div class="tb-cell"><div class="tb-lbl">刃厚</div><div class="tb-val">${kerf} mm</div></div>
+      <div class="tb-cell"><div class="tb-lbl">必要元材料</div><div class="tb-val">${bins.length} 枚</div></div>
+      <div class="tb-cell"><div class="tb-lbl">総合歩留まり</div><div class="tb-val">${fmt(overallYield)} %</div></div>
+      <div class="tb-cell"><div class="tb-lbl">表示中シート</div><div class="tb-val">${sheetIdx+1} / ${bins.length}</div></div>
+    </div>
+  `;
+
+  document.getElementById('resultArea').innerHTML = `
+    ${statsHTML}
+    <div class="diagram-wrap">
+      <div class="diagram-caption">
+        <span>配置図：混合配置（シート ${sheetIdx+1}）　破線＝90度回転</span>
+      </div>
+      ${svg}
+      ${legendHTML2}
+    </div>
+    ${sheetTabs}
+    ${tbHTML}
+    <p style="font-size:11px; color:var(--ink-faint); margin-top:10px; line-height:1.6;">
+      ※複数形状の混合配置はMaxRects法による近似解です。各ステップで最も無駄の少ない置き場所に、最も収まりの良い形状（回転含む）を優先配置し、1枚に入りきらない分は次の元材料へ自動的に割り付けます。
+    </p>
+  `;
+}
+
+// ---------- initial demo rows ----------
+addShapeRow('パネルA', 300, 210, 20, 6);
+addShapeRow('パネルB', 180, 150, 20, 10);
+addShapeRow('パネルC', 400, 90, 20, 4);
 
 runCalc();
 </script>
