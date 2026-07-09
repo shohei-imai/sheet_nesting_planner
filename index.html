@@ -39,7 +39,6 @@
   }
   .wrap{max-width:1180px;margin:0 auto;}
 
-  /* ---- Header : work-order ticket style ---- */
   header.ticket{
     border:2px solid var(--ink);
     background:#F4F6F8;
@@ -63,7 +62,7 @@
   h1{
     font-family:'Barlow Condensed', sans-serif;
     font-weight:800;
-    font-size:clamp(30px,5vw,46px);
+    font-size:clamp(28px,5vw,44px);
     letter-spacing:.01em;
     margin:0 0 4px 14px;
     line-height:1;
@@ -72,7 +71,7 @@
     display:block;
     font-family:'Noto Sans JP',sans-serif;
     font-weight:500;
-    font-size:14px;
+    font-size:13.5px;
     color:var(--ink-soft);
     margin-top:6px;
     letter-spacing:0;
@@ -87,10 +86,9 @@
   }
   .ticket-meta b{color:var(--ink);}
 
-  /* ---- Layout ---- */
   .grid{
     display:grid;
-    grid-template-columns: 340px 1fr;
+    grid-template-columns: 350px 1fr;
     gap:20px;
   }
   @media (max-width: 880px){ .grid{grid-template-columns:1fr;} }
@@ -119,7 +117,6 @@
   }
   .panel-body{padding:16px;}
 
-  /* ---- form ---- */
   fieldset{
     border:1px dashed var(--line);
     margin:0 0 16px 0; padding:10px 12px 12px;
@@ -139,7 +136,6 @@
   }
   input[type=number]:focus{outline:2px solid var(--accent2); outline-offset:1px; border-color:var(--accent2);}
   .field{margin-bottom:10px;}
-  .field.single{max-width:100%;}
   .help{font-size:10.5px; color:var(--ink-faint); margin-top:3px; line-height:1.4;}
 
   button.compute{
@@ -164,7 +160,31 @@
   }
   .note-box.show{display:block;}
 
-  /* ---- results ---- */
+  .shape-row-head{
+    display:grid; grid-template-columns: 16px 1fr 54px 54px 50px 48px 18px; gap:5px;
+    font-size:9px; color:var(--ink-faint); font-family:'IBM Plex Mono',monospace; letter-spacing:.04em;
+    padding:0 2px; margin-bottom:4px; text-transform:uppercase;
+  }
+  .shape-rows{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .shape-row{
+    display:grid; grid-template-columns: 16px 1fr 54px 54px 50px 48px 18px; gap:5px; align-items:center;
+    background:#fff; border:1px solid var(--line); padding:5px;
+  }
+  .shape-row .swatch{width:13px; height:13px; border:1px solid var(--ink); border-radius:1px;}
+  .shape-row input[type=text]{
+    width:100%; padding:5px 5px; border:1px solid var(--ink-faint); background:#fff;
+    font-family:'Noto Sans JP',sans-serif; font-size:11.5px; border-radius:var(--radius); color:var(--ink);
+  }
+  .shape-row input[type=number]{padding:5px 3px; font-size:11.5px;}
+  .shape-row .del{
+    background:none; border:none; color:var(--err); font-size:16px; cursor:pointer; line-height:1; padding:0;
+  }
+  button.add-row{
+    width:100%; background:#fff; border:1px dashed var(--ink-faint); color:var(--ink-soft);
+    font-family:'IBM Plex Mono',monospace; font-size:11.5px; padding:7px; cursor:pointer; margin-bottom:4px;
+  }
+  button.add-row:hover{border-color:var(--accent); color:var(--accent-deep);}
+
   .stat-strip{
     display:grid; grid-template-columns:repeat(4,1fr);
     border:1px solid var(--ink);
@@ -192,12 +212,19 @@
   .diagram-caption{
     display:flex; justify-content:space-between; align-items:center;
     font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-soft);
-    padding:2px 4px 8px;
+    padding:2px 4px 8px; flex-wrap:wrap; gap:6px;
   }
-  .legend{display:flex; gap:14px; align-items:center; flex-wrap:wrap;}
-  .legend .sw{width:12px; height:12px; display:inline-block; margin-right:5px; vertical-align:-2px; border:1px solid var(--ink);}
 
-  /* ---- title block ---- */
+  .sheet-tabs{display:flex; gap:6px; flex-wrap:wrap; margin:12px 0 0;}
+  .sheet-tabs button{
+    background:#fff; border:1px solid var(--ink-faint); font-family:'IBM Plex Mono',monospace;
+    font-size:11px; padding:5px 10px; cursor:pointer; color:var(--ink-soft);
+  }
+  .sheet-tabs button.active{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .shape-legend{display:flex; gap:12px; flex-wrap:wrap; font-size:11.5px; color:var(--ink-soft); margin-top:10px;}
+  .shape-legend .item{display:flex; align-items:center; gap:5px;}
+  .shape-legend .sw{width:12px; height:12px; border:1px solid var(--ink); display:inline-block; border-radius:1px;}
+
   .titleblock{
     margin-top:14px;
     border:2px solid var(--ink);
@@ -218,7 +245,6 @@
   }
   @media (max-width:880px){ .titleblock{grid-template-columns:repeat(3,1fr);} .titleblock .tb-cell:nth-child(-n+6){border-top:1px solid var(--ink);} .titleblock .tb-cell:nth-child(-n+3){border-top:none;} }
 
-  /* ---- candidate table ---- */
   table.cand{
     width:100%; border-collapse:collapse; margin-top:14px; font-size:13px;
   }
@@ -255,7 +281,7 @@
     <div>
       <p class="eyebrow">CUTTING-STOCK / NESTING WORKSHEET</p>
       <h1>板取りプランナー
-        <small>元材料から必要サイズを何枚取れるか、ロス最小の方向を自動計算 &amp; 図面化します</small>
+        <small>元材料から複数種類の形状を、パネルソーで直線カットしやすい配置で切り出す組み合わせを自動計算します</small>
       </h1>
     </div>
     <div class="ticket-meta">
@@ -266,7 +292,6 @@
   </header>
 
   <div class="grid">
-    <!-- ============ INPUT PANEL ============ -->
     <div class="panel">
       <h2><span class="n">01</span>入力条件</h2>
       <div class="panel-body">
@@ -282,22 +307,19 @@
         </fieldset>
 
         <fieldset>
-          <legend>必要材料サイズ</legend>
-          <div class="row3">
-            <div class="field"><label for="pcW">横 w</label><input type="number" id="pcW" value="300" min="1" step="0.5"></div>
-            <div class="field"><label for="pcH">縦 h</label><input type="number" id="pcH" value="210" min="1" step="0.5"></div>
-            <div class="field"><label for="pcT">奥行き(厚み) t</label><input type="number" id="pcT" value="20" min="0.1" step="0.1"></div>
+          <legend>必要材料リスト（複数形状 混合配置）</legend>
+          <div class="shape-row-head">
+            <span></span><span>名称</span><span>横w</span><span>縦h</span><span>厚t</span><span>枚数</span><span></span>
           </div>
-          <p class="help">マシニング加工前の1ピースの外形寸法。厚みは元材料以下である必要があります。</p>
+          <div class="shape-rows" id="shapeRows"></div>
+          <button type="button" class="add-row" onclick="addShapeRow()">＋ 形状を追加</button>
+          <p class="help">1種類だけの場合も、この形状リストに1行だけ入力してください。複数行あれば1枚の元材料に混ぜて配置します。</p>
         </fieldset>
 
         <fieldset>
           <legend>切断条件</legend>
-          <div class="row3" style="grid-template-columns:1fr 1fr;">
-            <div class="field"><label for="kerf">刃厚(のこ幅) k</label><input type="number" id="kerf" value="3" min="0" step="0.1"></div>
-            <div class="field"><label for="qty">必要数量(任意)</label><input type="number" id="qty" value="" min="0" step="1" placeholder="枚"></div>
-          </div>
-          <p class="help">刃厚はパネルソーの標準的なブレード厚(約3mm)。必要数量を入れると必要な元材料の枚数も算出します。</p>
+          <div class="field"><label for="kerf">刃厚(のこ幅) k</label><input type="number" id="kerf" value="2" min="0" step="0.1"></div>
+          <p class="help">パネルソーの標準的なブレード厚。配置はすべて直線カット（ギロチンカット）のみで成立するように計算します。</p>
         </fieldset>
 
         <button class="compute" onclick="runCalc()">材料取りを計算する</button>
@@ -306,7 +328,6 @@
       </div>
     </div>
 
-    <!-- ============ RESULT PANEL ============ -->
     <div class="panel">
       <h2><span class="n">02</span>最適配置 結果</h2>
       <div class="panel-body" id="resultArea">
@@ -315,100 +336,213 @@
     </div>
   </div>
 
-  <footer>SHEET NESTING PLANNER — 6パターンの配置(標準/回転/混合配置×2軸)を比較し、最多枚数の配置を提案します</footer>
+  <footer>SHEET NESTING PLANNER — 複数の配置パターンを比較し、直線カットのみで成立する配置の中からロス最小の組み合わせを提案します</footer>
 </div>
 
 <script>
 document.getElementById('issueDate').textContent = new Date().toLocaleDateString('ja-JP');
 document.getElementById('ticketNo').textContent = 'N-' + Date.now().toString().slice(-6);
 
-// ---------- core nesting logic ----------
-function gridPlacements(a,b,SW,SH,kerf,rotatedFlag){
-  const nx = Math.max(0, Math.floor(SW/(a+kerf)));
-  const ny = Math.max(0, Math.floor(SH/(b+kerf)));
-  const placements=[];
-  for(let j=0;j<ny;j++){
-    for(let i=0;i<nx;i++){
-      placements.push({x:i*(a+kerf), y:j*(b+kerf), w:a, h:b, rotated:rotatedFlag});
-    }
-  }
-  return {nx,ny,count:nx*ny,placements};
+const palette = ['#FFDCC8','#CFE0FF','#D8F0DC','#F3D9F7','#FFF0B8','#D9E8E6','#F0D9CE','#E3E3EF'];
+let shapeRowSeq = 0;
+
+function fmt(n, d=1){ return Number(n).toLocaleString('ja-JP', {maximumFractionDigits:d}); }
+
+function addShapeRow(name, w, h, t, qty){
+  const id = 'shapeRow_' + (shapeRowSeq++);
+  const row = document.createElement('div');
+  row.className = 'shape-row';
+  row.id = id;
+  row.innerHTML = `
+    <span class="swatch"></span>
+    <input type="text" class="s-name" placeholder="形状名" value="${name!==undefined?name:''}">
+    <input type="number" class="s-w" value="${w!==undefined?w:''}" min="1" step="0.5">
+    <input type="number" class="s-h" value="${h!==undefined?h:''}" min="1" step="0.5">
+    <input type="number" class="s-t" value="${t!==undefined?t:''}" min="0.1" step="0.1">
+    <input type="number" class="s-qty" value="${qty!==undefined?qty:1}" min="1" step="1">
+    <button type="button" class="del" onclick="removeShapeRow('${id}')" title="削除">×</button>
+  `;
+  document.getElementById('shapeRows').appendChild(row);
+  updateRowSwatches();
 }
 
-function mixedPattern(dir, mainRotated, pw, ph, SW, SH, kerf){
-  const mainW = mainRotated ? ph : pw;
-  const mainH = mainRotated ? pw : ph;
-  const subW  = mainRotated ? pw : ph;
-  const subH  = mainRotated ? ph : pw;
-  const mainGrid = gridPlacements(mainW, mainH, SW, SH, kerf, mainRotated);
-  let subGrid = {nx:0,ny:0,count:0,placements:[]};
-  let offsetX=0, offsetY=0, leftoverW=0, leftoverH=0;
+function removeShapeRow(id){
+  const el = document.getElementById(id);
+  if(el) el.remove();
+  updateRowSwatches();
+}
 
-  if(dir==='vertical'){
-    leftoverW = SW - mainGrid.nx*(mainW+kerf);
-    if(leftoverW >= subW){
-      subGrid = gridPlacements(subW, subH, leftoverW, SH, kerf, !mainRotated);
-      offsetX = mainGrid.nx*(mainW+kerf);
-    }
+function updateRowSwatches(){
+  document.querySelectorAll('#shapeRows .shape-row').forEach((row, idx)=>{
+    row.querySelector('.swatch').style.background = palette[idx % palette.length];
+  });
+}
+
+function canShapeFit(w,h,SW,SH){
+  return (w<=SW+1e-9 && h<=SH+1e-9) || (h<=SW+1e-9 && w<=SH+1e-9);
+}
+
+function guillotineSplitOne(free, usedW, usedH){
+  const rightW = free.w - usedW;
+  const bottomH = free.h - usedH;
+  let rects = [];
+  let cuts = 0;
+  let len = 0;
+  if(rightW<=1e-6 && bottomH<=1e-6){
+    cuts = 0;
+    len = 0;
+  } else if(rightW<=1e-6){
+    // only a bottom leftover remains -> a single full-width cut
+    rects.push({x:free.x, y:free.y+usedH, w:free.w, h:bottomH});
+    cuts = 1;
+    len = free.w;
+  } else if(bottomH<=1e-6){
+    // only a right leftover remains -> a single full-height cut
+    rects.push({x:free.x+usedW, y:free.y, w:rightW, h:free.h});
+    cuts = 1;
+    len = free.h;
+  } else if(free.w <= free.h){
+    // the free area is wider than it is tall along the "cut across the width" reading:
+    // free.w is the SHORTER full span here, so make that the long/primary cut (cheapest on a panel saw),
+    // then a short secondary cut (only as long as the placed piece) finishes the split.
+    rects.push({x:free.x, y:free.y+usedH, w:free.w, h:bottomH});   // leftover under the row, full width
+    rects.push({x:free.x+usedW, y:free.y, w:rightW, h:usedH});      // small leftover beside the piece
+    cuts = 2;
+    len = free.w + usedH;
   } else {
-    leftoverH = SH - mainGrid.ny*(mainH+kerf);
-    if(leftoverH >= subH){
-      subGrid = gridPlacements(subW, subH, SW, leftoverH, kerf, !mainRotated);
-      offsetY = mainGrid.ny*(mainH+kerf);
-    }
+    // free.h is the shorter full span -> cut along the height first instead
+    rects.push({x:free.x+usedW, y:free.y, w:rightW, h:free.h});     // leftover beside the column, full height
+    rects.push({x:free.x, y:free.y+usedH, w:usedW, h:bottomH});     // small leftover under the piece
+    cuts = 2;
+    len = free.h + usedW;
   }
-  const shifted = subGrid.placements.map(p=>({x:p.x+offsetX, y:p.y+offsetY, w:p.w, h:p.h, rotated:p.rotated}));
-  const placements = mainGrid.placements.concat(shifted);
-  return {count: mainGrid.count + subGrid.count, placements, mainCount:mainGrid.count, subCount:subGrid.count};
+  return {rects: rects.filter(r=>r.w>1e-6 && r.h>1e-6), cuts, len};
 }
 
-function computeCandidates(pw, ph, SW, SH, kerf){
-  const cands = [];
-
-  const gA = gridPlacements(pw, ph, SW, SH, kerf, false);
-  cands.push({id:'A', name:'標準配置（回転なし）', count:gA.count, placements:gA.placements});
-
-  const gB = gridPlacements(ph, pw, SW, SH, kerf, true);
-  cands.push({id:'B', name:'90度回転配置', count:gB.count, placements:gB.placements});
-
-  [['vertical','縦分割'],['horizontal','横分割']].forEach(([dir,dirLabel])=>{
-    [false,true].forEach(rot=>{
-      const m = mixedPattern(dir, rot, pw, ph, SW, SH, kerf);
-      cands.push({
-        id:(dir==='vertical'?'V':'H')+(rot?'R':'N'),
-        name:`混合配置（${dirLabel}・主${rot?'回転':'標準'}＋端材に${rot?'標準':'回転'}追加）`,
-        count:m.count,
-        placements:m.placements
-      });
+function bestFitForType(d, freeList, kerf){
+  let best=null, bestFi=null;
+  const opts = (Math.abs(d.w-d.h)<1e-9) ? [[d.w,d.h,false]] : [[d.w,d.h,false],[d.h,d.w,true]];
+  freeList.forEach((f,fi)=>{
+    opts.forEach(([ow,oh,rot])=>{
+      const fw=ow+kerf, fh=oh+kerf;
+      if(f.w>=fw-1e-9 && f.h>=fh-1e-9){
+        const leftover=f.w*f.h-fw*fh;
+        const shortSide=Math.min(f.w-fw,f.h-fh);
+        if(!best||leftover<best.leftover-1e-9||(Math.abs(leftover-best.leftover)<1e-9&&shortSide<best.shortSide)){
+          best={f,ow,oh,rot,fw,fh,leftover,shortSide}; bestFi=fi;
+        }
+      }
     });
   });
-
-  cands.sort((a,b)=> b.count - a.count);
-  return cands;
+  return best ? {...best, fi:bestFi} : null;
 }
 
-// ---------- SVG rendering ----------
-function renderSVG(SW, SH, placements, kerf){
+function packAuto(defsBase, SW, SH, kerf){
+  const demand = defsBase.map(d=>({...d}));
+  const bins=[]; let guard=0;
+  while(demand.some(d=>d.remaining>0) && guard<400){
+    guard++;
+    let free=[{x:0,y:0,w:SW,h:SH}];
+    const placements=[]; let cuts=0; let cutLen=0;
+    let progress=true;
+    while(progress){
+      progress=false;
+      let best=null;
+      demand.forEach(d=>{
+        if(d.remaining<=0) return;
+        const cand = bestFitForType(d, free, kerf);
+        if(cand && (!best || cand.leftover<best.leftover-1e-9 || (Math.abs(cand.leftover-best.leftover)<1e-9 && cand.shortSide<best.shortSide))){
+          best = {...cand, d};
+        }
+      });
+      if(best){
+        placements.push({x:best.f.x,y:best.f.y,w:best.ow,h:best.oh,rotated:best.rot,key:best.d.key,name:best.d.name,color:best.d.color});
+        const {rects, cuts:c, len} = guillotineSplitOne(best.f, best.fw, best.fh);
+        cuts += c; cutLen += len;
+        free = free.filter((_,idx)=> idx!==best.fi).concat(rects);
+        best.d.remaining--;
+        progress = true;
+      }
+    }
+    bins.push({placements,cuts,cutLen});
+    if(placements.length===0) break;
+  }
+  return {bins, demandLeft:demand};
+}
+
+function packOrdered(defsOrdered, SW, SH, kerf){
+  const demand = defsOrdered.map(d=>({...d}));
+  const bins=[]; let guard=0;
+  while(demand.some(d=>d.remaining>0) && guard<400){
+    guard++;
+    let free=[{x:0,y:0,w:SW,h:SH}];
+    const placements=[]; let cuts=0; let cutLen=0;
+    let progress=true;
+    while(progress){
+      progress=false;
+      let chosen=null;
+      for(const d of demand){
+        if(d.remaining<=0) continue;
+        const cand = bestFitForType(d, free, kerf);
+        if(cand){ chosen = {...cand, d}; break; }
+      }
+      if(chosen){
+        placements.push({x:chosen.f.x,y:chosen.f.y,w:chosen.ow,h:chosen.oh,rotated:chosen.rot,key:chosen.d.key,name:chosen.d.name,color:chosen.d.color});
+        const {rects, cuts:c, len} = guillotineSplitOne(chosen.f, chosen.fw, chosen.fh);
+        cuts += c; cutLen += len;
+        free = free.filter((_,idx)=> idx!==chosen.fi).concat(rects);
+        chosen.d.remaining--;
+        progress = true;
+      }
+    }
+    bins.push({placements,cuts,cutLen});
+    if(placements.length===0) break;
+  }
+  return {bins, demandLeft:demand};
+}
+
+function computeAllCandidates(shapeDefsBase, SW, SH, kerf){
+  const strategies = [
+    {id:'auto',    name:'すき間最小優先（自動）'},
+    {id:'area',    name:'面積優先（大きい形状から）',   sort:(a,b)=> (b.w*b.h)-(a.w*a.h)},
+    {id:'edge',    name:'長辺優先（長い形状から）',      sort:(a,b)=> Math.max(b.w,b.h)-Math.max(a.w,a.h)},
+    {id:'qty',     name:'必要数優先（枚数が多い形状から）', sort:(a,b)=> b.remaining-a.remaining},
+    {id:'grouped', name:'種類ごとにまとめ配置（直線カットしやすい）'},
+  ];
+
+  const results = strategies.map(st=>{
+    let defs = shapeDefsBase.map(d=>({...d}));
+    if(st.sort) defs = defs.sort(st.sort);
+    const {bins, demandLeft} = (st.id==='auto') ? packAuto(defs, SW, SH, kerf) : packOrdered(defs, SW, SH, kerf);
+    const totalUsed = bins.reduce((s,b)=> s + b.placements.reduce((s2,p)=> s2+p.w*p.h, 0), 0);
+    const totalArea = bins.length * SW * SH;
+    const yieldPct = totalArea>0 ? (totalUsed/totalArea*100) : 0;
+    const cutCount = bins.reduce((s,b)=> s+b.cuts, 0);
+    const cutLen = bins.reduce((s,b)=> s+b.cutLen, 0);
+    return {id:st.id, name:st.name, bins, demandLeft, totalSheets:bins.length, yieldPct, cutCount, cutLen};
+  });
+
+  results.sort((a,b)=> a.totalSheets-b.totalSheets || b.yieldPct-a.yieldPct);
+  return results;
+}
+
+function renderSVG(SW, SH, placements){
   const margin = {top:36, right:24, bottom:24, left:56};
-  const maxDraw = 620;
-  const scale = Math.min(maxDraw/SW, maxDraw*0.62/SH, 1) ;
-  const drawScale = SW>SH ? Math.min(680/SW, 460/SH) : Math.min(680/SW, 460/SH);
-  const s = drawScale;
+  const s = Math.min(680/SW, 460/SH);
   const vw = SW*s + margin.left + margin.right;
   const vh = SH*s + margin.top + margin.bottom;
 
   let pieces = '';
-  placements.forEach((p,idx)=>{
+  placements.forEach((p)=>{
     const x = margin.left + p.x*s;
     const y = margin.top + p.y*s;
     const w = p.w*s;
     const h = p.h*s;
-    const fill = p.rotated ? 'var(--accent-soft2)' : 'var(--accent-soft)';
     const showLabel = w>34 && h>18;
     pieces += `<g>
-      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="var(--ink)" stroke-width="1"/>
-      ${showLabel ? `<text x="${x+w/2}" y="${y+h/2-2}" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="var(--ink)" text-anchor="middle" font-weight="600">#${idx+1}${p.rotated?' R':''}</text>
-      <text x="${x+w/2}" y="${y+h/2+11}" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)" text-anchor="middle">${p.w}×${p.h}</text>` : ''}
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${p.color}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="${p.rotated?'4 2':'0'}"/>
+      ${showLabel ? `<text x="${x+w/2}" y="${y+h/2-2}" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink)" text-anchor="middle" font-weight="600">${p.name}${p.rotated?' R':''}</text>
+      <text x="${x+w/2}" y="${y+h/2+11}" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="var(--ink-soft)" text-anchor="middle">${p.w}×${p.h}</text>` : ''}
     </g>`;
   });
 
@@ -439,10 +573,7 @@ function renderSVG(SW, SH, placements, kerf){
   </svg>`;
 }
 
-// ---------- main calc ----------
 let lastState = null;
-
-function fmt(n, d=1){ return Number(n).toLocaleString('ja-JP', {maximumFractionDigits:d}); }
 
 function runCalc(){
   const errBox = document.getElementById('errBox');
@@ -453,24 +584,42 @@ function runCalc(){
   const matW = parseFloat(document.getElementById('matW').value);
   const matH = parseFloat(document.getElementById('matH').value);
   const matT = parseFloat(document.getElementById('matT').value);
-  const pcW  = parseFloat(document.getElementById('pcW').value);
-  const pcH  = parseFloat(document.getElementById('pcH').value);
-  const pcT  = parseFloat(document.getElementById('pcT').value);
   const kerf = parseFloat(document.getElementById('kerf').value) || 0;
-  const qtyRaw = document.getElementById('qty').value;
-  const qty = qtyRaw==='' ? null : parseInt(qtyRaw,10);
 
   const errs = [];
-  [['元材料 横',matW],['元材料 縦',matH],['元材料 奥行き',matT],['必要材料 横',pcW],['必要材料 縦',pcH],['必要材料 奥行き',pcT]].forEach(([label,val])=>{
+  [['元材料 横',matW],['元材料 縦',matH],['元材料 奥行き',matT]].forEach(([label,val])=>{
     if(isNaN(val) || val<=0) errs.push(`「${label}」に正の数値を入力してください。`);
   });
   if(kerf<0) errs.push('刃厚は0以上で入力してください。');
 
-  if(errs.length===0){
-    if(pcT > matT + 1e-9) errs.push(`必要材料の奥行き(${pcT}mm)が元材料の奥行き(${matT}mm)を超えています。元材料を見直してください。`);
-    if(pcW > matW && pcW > matH) errs.push('必要材料の横寸法が元材料のどちらの辺よりも大きく、1枚も取れません。');
-    if(pcH > matW && pcH > matH) errs.push('必要材料の縦寸法が元材料のどちらの辺よりも大きく、1枚も取れません。');
-  }
+  const rowEls = Array.from(document.querySelectorAll('#shapeRows .shape-row'));
+  if(rowEls.length===0) errs.push('形状を1つ以上追加してください。');
+
+  const shapeDefs = [];
+  let thicknessWarn = false;
+  rowEls.forEach((row, idx)=>{
+    const name = row.querySelector('.s-name').value.trim() || `形状${idx+1}`;
+    const w = parseFloat(row.querySelector('.s-w').value);
+    const h = parseFloat(row.querySelector('.s-h').value);
+    const t = parseFloat(row.querySelector('.s-t').value);
+    const qty = parseInt(row.querySelector('.s-qty').value, 10);
+
+    if(isNaN(w)||w<=0||isNaN(h)||h<=0||isNaN(t)||t<=0||isNaN(qty)||qty<=0){
+      errs.push(`「${name}」の寸法・厚み・枚数はすべて正の数値で入力してください。`);
+      return;
+    }
+    if(!isNaN(matW) && !isNaN(matH) && matW>0 && matH>0 && !canShapeFit(w,h,matW,matH)){
+      errs.push(`「${name}」(${w}×${h})は元材料(${matW}×${matH})のどちら向きでも収まりません。`);
+      return;
+    }
+    if(!isNaN(matT) && t > matT + 1e-9){
+      errs.push(`「${name}」の奥行き(${t}mm)が元材料の奥行き(${matT}mm)を超えています。`);
+      return;
+    }
+    if(!isNaN(matT) && t < matT - 1e-9) thicknessWarn = true;
+
+    shapeDefs.push({key:'k'+idx, name, w, h, remaining:qty, color:palette[idx % palette.length]});
+  });
 
   if(errs.length){
     errBox.innerHTML = errs.map(e=>'・'+e).join('<br>');
@@ -479,61 +628,78 @@ function runCalc(){
     return;
   }
 
-  if(pcT < matT - 1e-9){
-    noteBox.textContent = `注記：必要材料の奥行き(${pcT}mm)が元材料(${matT}mm)より薄いため、切り出し後に厚み方向の追加加工（すき取り／ならし加工）が必要です。以下の配置計算は縦横（面）方向のみを対象にしています。`;
+  if(thicknessWarn){
+    noteBox.textContent = '注記：元材料より奥行き(厚み)が薄い形状が含まれています。切り出し後に厚み方向の追加加工が必要な場合があります。以下の配置計算は縦横（面）方向のみを対象にしています。';
     noteBox.classList.add('show');
   }
 
-  const cands = computeCandidates(pcW, pcH, matW, matH, kerf);
-  const best = cands[0];
+  const candidates = computeAllCandidates(shapeDefs, matW, matH, kerf);
+  const best = candidates[0];
+  const unfulfilled = best.demandLeft.filter(d=>d.remaining>0);
+  if(unfulfilled.length){
+    noteBox.textContent += (thicknessWarn?' ':'') + `注記：${unfulfilled.map(d=>d.name+'(残り'+d.remaining+'枚)').join('、')} は配置しきれませんでした。`;
+    noteBox.classList.add('show');
+  }
 
-  lastState = {matW, matH, matT, pcW, pcH, pcT, kerf, qty, cands};
-  renderResult(best.id);
+  lastState = {matW, matH, matT, kerf, shapeDefs, candidates};
+  renderResult(best.id, 0);
 }
 
-function renderResult(selectedId){
-  const {matW, matH, matT, pcW, pcH, pcT, kerf, qty, cands} = lastState;
-  const best = cands[0];
-  const sel = cands.find(c=>c.id===selectedId) || best;
-
+function renderResult(candidateId, sheetIdx){
+  const {matW, matH, matT, kerf, shapeDefs, candidates} = lastState;
+  const best = candidates[0];
+  const sel = candidates.find(c=>c.id===candidateId) || best;
+  const bin = sel.bins[sheetIdx] || sel.bins[0] || {placements:[], cuts:0};
   const sheetArea = matW*matH;
-  const usedArea = sel.count * pcW * pcH;
-  const yieldPct = sheetArea>0 ? (usedArea/sheetArea*100) : 0;
-  const lossPct = 100 - yieldPct;
-  const sheetsNeeded = (qty && sel.count>0) ? Math.ceil(qty/sel.count) : null;
 
-  const svg = renderSVG(matW, matH, sel.placements, kerf);
+  const svg = renderSVG(matW, matH, bin.placements);
+
+  const sheetTabs = sel.bins.length>1 ? `<div class="sheet-tabs">${sel.bins.map((b,i)=>
+    `<button class="${i===sheetIdx?'active':''}" onclick="renderResult('${sel.id}', ${i})">シート ${i+1}/${sel.bins.length}</button>`).join('')}</div>` : '';
 
   const statsHTML = `
     <div class="stat-strip">
-      <div class="cell hi"><div class="lbl">取得枚数 / 1材</div><div class="val">${sel.count}<span class="unit">枚</span></div></div>
-      <div class="cell"><div class="lbl">歩留まり</div><div class="val">${fmt(yieldPct)}<span class="unit">%</span></div></div>
-      <div class="cell"><div class="lbl">ロス率</div><div class="val">${fmt(lossPct)}<span class="unit">%</span></div></div>
-      <div class="cell"><div class="lbl">${sheetsNeeded!==null ? '必要元材料' : '端材面積'}</div><div class="val">${sheetsNeeded!==null ? sheetsNeeded : fmt((sheetArea-usedArea)/1e6,2)}<span class="unit">${sheetsNeeded!==null ? '枚':'㎡'}</span></div></div>
+      <div class="cell hi"><div class="lbl">必要元材料</div><div class="val">${sel.totalSheets}<span class="unit">枚</span></div></div>
+      <div class="cell"><div class="lbl">総合歩留まり</div><div class="val">${fmt(sel.yieldPct)}<span class="unit">%</span></div></div>
+      <div class="cell"><div class="lbl">推定カット回数</div><div class="val">${sel.cutCount}<span class="unit">回</span></div></div>
+      <div class="cell"><div class="lbl">推定カット距離</div><div class="val">${fmt(sel.cutLen/1000,1)}<span class="unit">m</span></div></div>
     </div>
   `;
 
-  const rotNote = sel.placements.some(p=>p.rotated) ? '　（水色＝90度回転して配置）' : '';
+  const requestedByKey = {};
+  document.querySelectorAll('#shapeRows .shape-row').forEach((row, idx)=>{
+    requestedByKey['k'+idx] = parseInt(row.querySelector('.s-qty').value, 10) || 0;
+  });
+  const legendHTML = `
+    <div class="shape-legend">
+      ${shapeDefs.map(d=>{
+        const placedTotal = sel.bins.reduce((s,b)=> s + b.placements.filter(p=>p.key===d.key).length, 0);
+        const req = requestedByKey[d.key] || placedTotal;
+        return `<span class="item"><span class="sw" style="background:${d.color}"></span>${d.name} ${d.w}×${d.h}（${placedTotal}/${req}枚）</span>`;
+      }).join('')}
+    </div>
+  `;
 
   const tbHTML = `
     <div class="titleblock">
       <div class="tb-cell"><div class="tb-lbl">元材料</div><div class="tb-val">${matW}×${matH}×${matT}</div></div>
-      <div class="tb-cell"><div class="tb-lbl">必要材料</div><div class="tb-val">${pcW}×${pcH}×${pcT}</div></div>
+      <div class="tb-cell"><div class="tb-lbl">形状種類数</div><div class="tb-val">${shapeDefs.length} 種</div></div>
       <div class="tb-cell"><div class="tb-lbl">刃厚</div><div class="tb-val">${kerf} mm</div></div>
       <div class="tb-cell"><div class="tb-lbl">採用パターン</div><div class="tb-val">${sel.name}</div></div>
-      <div class="tb-cell"><div class="tb-lbl">取得枚数</div><div class="tb-val">${sel.count} 枚 / 材</div></div>
-      <div class="tb-cell"><div class="tb-lbl">${sheetsNeeded!==null?'必要枚数(要求'+qty+'枚)':'ロス率'}</div><div class="tb-val">${sheetsNeeded!==null? sheetsNeeded+' 枚' : fmt(lossPct)+' %'}</div></div>
+      <div class="tb-cell"><div class="tb-lbl">必要元材料</div><div class="tb-val">${sel.totalSheets} 枚</div></div>
+      <div class="tb-cell"><div class="tb-lbl">表示中シート</div><div class="tb-val">${sheetIdx+1} / ${sel.bins.length}</div></div>
     </div>
   `;
 
-  const tableRows = cands.map(c=>{
-    const y = sheetArea>0 ? (c.count*pcW*pcH/sheetArea*100) : 0;
+  const tableRows = candidates.map(c=>{
     const isSel = c.id===sel.id;
     const isBest = c.id===best.id;
-    return `<tr class="${isSel?'selected':''} ${isBest?'best':''}" onclick="renderResult('${c.id}')">
+    return `<tr class="${isSel?'selected':''} ${isBest?'best':''}" onclick="renderResult('${c.id}', 0)">
       <td>${c.name}</td>
-      <td class="count">${c.count} 枚</td>
-      <td>${fmt(y)} %</td>
+      <td class="count">${c.totalSheets} 枚</td>
+      <td>${fmt(c.yieldPct)} %</td>
+      <td>${c.cutCount} 回</td>
+      <td>${fmt(c.cutLen/1000,1)} m</td>
     </tr>`;
   }).join('');
 
@@ -541,26 +707,27 @@ function renderResult(selectedId){
     ${statsHTML}
     <div class="diagram-wrap">
       <div class="diagram-caption">
-        <span>配置図：<b>${sel.name}</b>${rotNote}</span>
-        <span class="legend">
-          <span><span class="sw" style="background:var(--accent-soft)"></span>標準</span>
-          <span><span class="sw" style="background:var(--accent-soft2)"></span>回転90°</span>
-          <span><span class="sw" style="background:#F6F2EA;border:1px dashed var(--waste-line)"></span>端材</span>
-        </span>
+        <span>配置図：<b>${sel.name}</b>（シート ${sheetIdx+1}）　破線＝90度回転</span>
       </div>
       ${svg}
+      ${legendHTML}
     </div>
+    ${sheetTabs}
     ${tbHTML}
     <table class="cand">
       <caption>配置パターン比較（クリックで図を切替）</caption>
-      <thead><tr><th>パターン</th><th>取得枚数</th><th>歩留まり</th></tr></thead>
+      <thead><tr><th>パターン</th><th>必要元材料</th><th>総合歩留まり</th><th>推定カット回数</th><th>推定カット距離</th></tr></thead>
       <tbody>${tableRows}</tbody>
     </table>
     <p style="font-size:11px; color:var(--ink-faint); margin-top:10px; line-height:1.6;">
-      ※本ツールは矩形ネスティングの近似解（標準／90度回転／2軸混合配置の計6パターン）から最良のものを提案する簡易計算です。柄・木目・キズなど材料固有の制約がある場合は、現物確認のうえ最終判断をお願いします。
+      ※配置はすべて、元材料を一直線に通し切りするだけで成立する分割（ギロチンカット）のみで計算しています。カットは常にその時点の材料の短い辺方向を優先するため（元材料であれば横1220mm方向の通し切りを優先し、2440mm方向の長い通し切りはなるべく避けます）、パネルソーでの作業距離を抑えられます。5パターンはネスティングの近似解（発見的手法）です。柄・木目・キズなど材料固有の制約がある場合は、現物確認のうえ最終判断をお願いします。
     </p>
   `;
 }
+
+addShapeRow('パネルA', 300, 210, 20, 6);
+addShapeRow('パネルB', 180, 150, 20, 10);
+addShapeRow('パネルC', 400, 90, 20, 4);
 
 runCalc();
 </script>
